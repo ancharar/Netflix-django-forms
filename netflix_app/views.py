@@ -1,10 +1,14 @@
-from django.shortcuts import render
+from django.urls import reverse
+from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Count
 
 from netflix_app.models import (
     Country, Title, Genre, Actor, Director,
     TitleGenre, TitleActor, TitleDirector
 )
+
+from .forms import TitleForm
+
 
 def index(request):
     countries = Country.objects.all().order_by("id")[:30]
@@ -21,7 +25,9 @@ def index(request):
         Country.objects.annotate(cnt=Count("titles")).order_by("-cnt", "name")[:10]
     )
     titles_by_year = (
-        Title.objects.values("release_year").annotate(cnt=Count("id")).order_by("-cnt", "-release_year")[:10]
+        Title.objects.values("release_year")
+        .annotate(cnt=Count("id"))
+        .order_by("-cnt", "-release_year")[:10]
     )
     top_genres = (
         Genre.objects.annotate(cnt=Count("titlegenre")).order_by("-cnt", "name")[:10]
@@ -32,7 +38,10 @@ def index(request):
 
     ctx = {
         "page_title": "Netflix Database",
-        "page_subtitle": "Таблицы отношений + статистика (Jinja2 макросы)",
+        "page_subtitle": "Таблицы отношений + статистика",
+
+        # ссылка с главной на CRUD
+        "titles_url": reverse("title_list"),
 
         "rows_countries": [(c.id, c.name) for c in countries],
         "rows_genres": [(g.id, g.name) for g in genres],
@@ -44,18 +53,9 @@ def index(request):
             for t in titles
         ],
 
-        "rows_title_genres": [
-            (tg.id, tg.title.name, tg.genre.name)
-            for tg in title_genres
-        ],
-        "rows_title_actors": [
-            (ta.id, ta.title.name, ta.actor.full_name)
-            for ta in title_actors
-        ],
-        "rows_title_directors": [
-            (td.id, td.title.name, td.director.full_name)
-            for td in title_directors
-        ],
+        "rows_title_genres": [(tg.id, tg.title.name, tg.genre.name) for tg in title_genres],
+        "rows_title_actors": [(ta.id, ta.title.name, ta.actor.full_name) for ta in title_actors],
+        "rows_title_directors": [(td.id, td.title.name, td.director.full_name) for td in title_directors],
 
         "rows_titles_by_country": [(c.name, c.cnt) for c in titles_by_country],
         "rows_titles_by_year": [(y["release_year"], y["cnt"]) for y in titles_by_year],
@@ -64,3 +64,75 @@ def index(request):
     }
 
     return render(request, "index.jinja", ctx, using="jinja2")
+
+
+# ---------------- CRUD ----------------
+
+def title_list(request):
+    titles = Title.objects.select_related("country").all()
+
+    ctx = {
+        "titles": titles,
+        "add_url": reverse("title_add"),
+        "index_url": reverse("index"),
+    }
+
+    title_links = {}
+    for t in titles:
+        title_links[t.id] = {
+            "edit_url": reverse("title_edit", kwargs={"pk": t.id}),
+            "delete_url": reverse("title_delete", kwargs={"pk": t.id}),
+        }
+    ctx["title_links"] = title_links
+
+    return render(request, "titles/list.jinja", ctx, using="jinja2")
+
+
+def title_create(request):
+    if request.method == "POST":
+        form = TitleForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("title_list")
+    else:
+        form = TitleForm()
+
+    ctx = {
+        "form": form,
+        "action": "Добавить",
+        "back_url": reverse("title_list"),
+    }
+    return render(request, "titles/form.jinja", ctx, using="jinja2")
+
+
+def title_update(request, pk):
+    title = get_object_or_404(Title, pk=pk)
+
+    if request.method == "POST":
+        form = TitleForm(request.POST, instance=title)
+        if form.is_valid():
+            form.save()
+            return redirect("title_list")
+    else:
+        form = TitleForm(instance=title)
+
+    ctx = {
+        "form": form,
+        "action": "Редактировать",
+        "back_url": reverse("title_list"),
+    }
+    return render(request, "titles/form.jinja", ctx, using="jinja2")
+
+
+def title_delete(request, pk):
+    title = get_object_or_404(Title, pk=pk)
+
+    if request.method == "POST":
+        title.delete()
+        return redirect("title_list")
+
+    ctx = {
+        "title": title,
+        "back_url": reverse("title_list"),
+    }
+    return render(request, "titles/delete.jinja", ctx, using="jinja2")

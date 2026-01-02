@@ -4,6 +4,21 @@
 {% block content %}
 
 <div class="section-title">Справочники</div>
+
+{# КНОПКА НА CRUD TITLES #}
+<div style="margin: 10px 0 18px;">
+  <a href="{{ titles_url }}" style="
+      display:inline-block;
+      background:#e50914;
+      color:#fff;
+      padding:10px 14px;
+      border-radius:10px;
+      font-weight:700;
+      text-decoration:none;">
+    Управление Titles (CRUD)
+  </a>
+</div>
+
 <div class="grid">
   {{ render_table("Countries", ["ID","Name"], rows_countries, "первые 30") }}
   {{ render_table("Genres", ["ID","Name"], rows_genres, "первые 30") }}

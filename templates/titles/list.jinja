@@ -1,0 +1,122 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Titles</title>
+
+  <style>
+    :root{
+      --bg:#0b0b0f; --panel:#141419; --panel2:#1c1c24;
+      --text:#f5f5f7; --muted:#a8a8b3; --red:#e50914;
+      --border:#2a2a34; --focus:rgba(229,9,20,.25);
+    }
+    *{ box-sizing:border-box; }
+    html,body{
+      margin:0; padding:0;
+      background:
+        radial-gradient(1200px 700px at 20% -10%, rgba(229,9,20,.18), transparent 60%),
+        radial-gradient(900px 600px at 90% 0%, rgba(229,9,20,.10), transparent 55%),
+        var(--bg);
+      color:var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+    a{ color:inherit; text-decoration:none; }
+    a:hover{ text-decoration:underline; }
+    .container{ max-width:980px; margin:0 auto; padding:28px 18px 60px; }
+    .nav{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+    .brand{ display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.5px; }
+    .brand-badge{ background:var(--red); color:white; padding:6px 10px; border-radius:10px; font-weight:900; }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:18px;
+      box-shadow: 0 10px 35px rgba(0,0,0,.35);
+    }
+    .h1{ font-size:28px; margin:0 0 6px; }
+    .p{ margin:0; color:var(--muted); }
+    .actions{ display:flex; gap:10px; flex-wrap:wrap; }
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      padding:10px 14px; border-radius:12px;
+      border:1px solid var(--border);
+      background: var(--panel2); color:var(--text);
+      cursor:pointer; font-weight:650;
+    }
+    .btn:hover{ filter:brightness(1.05); text-decoration:none; }
+    .btn-primary{ background: var(--red); border-color: rgba(255,255,255,.12); }
+    .btn-ghost{ background: transparent; }
+    .table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:12px;
+      overflow:hidden;
+      border-radius:14px;
+    }
+    .table th,.table td{
+      padding:12px 10px;
+      border-bottom:1px solid var(--border);
+      text-align:left;
+      vertical-align:top;
+    }
+    .table th{
+      color:var(--muted);
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.8px;
+    }
+    .table tr:hover td{ background:rgba(255,255,255,.02); }
+    .cell-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="nav">
+      <div class="brand">
+        <span class="brand-badge">NETFLIX</span>
+        <span>Titles</span>
+      </div>
+      <div class="actions">
+        <a class="btn btn-ghost" href="{{ index_url }}">← На главную</a>
+        <a class="btn btn-primary" href="{{ add_url }}">+ Добавить</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h1 class="h1">Список Titles</h1>
+      <p class="p">Редактирование и удаление доступны из списка.</p>
+
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Название</th>
+            <th>Тип</th>
+            <th>Год</th>
+            <th>Страна</th>
+            <th>Действия</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in titles %}
+          <tr>
+            <td>{{ t.id }}</td>
+            <td>{{ t.name }}</td>
+            <td>{{ t.type }}</td>
+            <td>{{ t.release_year }}</td>
+            <td>{{ t.country.name if t.country else "—" }}</td>
+            <td>
+              <div class="cell-actions">
+                <a class="btn" href="{{ title_links[t.id].edit_url }}">Edit</a>
+                <a class="btn" href="{{ title_links[t.id].delete_url }}">Delete</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
